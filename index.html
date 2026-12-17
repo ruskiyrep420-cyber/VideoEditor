@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b"><title>Davs Redaktor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#f4f6fb;font:16px -apple-system,BlinkMacSystemFont,sans-serif;padding:20px 14px}
+main{max-width:650px;margin:auto}.head{display:flex;gap:12px;align-items:center;margin:8px 0 22px}.logo{background:linear-gradient(135deg,#8b5cf6,#ec4899);padding:14px;border-radius:14px;font-weight:900}
+h1{font-size:21px;margin:0}p{color:#aab4c5;font-size:13px;line-height:1.5}.card{background:#151a24;border:1px solid #293244;border-radius:17px;padding:16px;margin:13px 0}
+h2{font-size:16px;margin:0 0 12px}label{display:block;color:#cbd5e1;font-size:13px;margin:12px 0 6px}
+input,select,button{font:inherit}input[type=file],input[type=number],select{width:100%;background:#0e131c;color:white;border:1px solid #30394b;border-radius:10px;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:linear-gradient(135deg,#8b5cf6,#6d4bd1);color:white;font-weight:800;margin-top:14px}
+button:disabled{opacity:.5}#status{white-space:pre-wrap;font-size:13px;color:#cbd5e1;margin-top:12px}.warn{border-left:3px solid #f59e0b;padding-left:10px}
+</style></head><body><main>
+<div class="head"><div class="logo">DR</div><div><h1>Davs Redaktor</h1><p>Серверный монтаж · iPhone Edition</p></div></div>
+<form id="form" class="card">
+<h2>1. Видео и музыка</h2>
+<label>Исходное видео</label><input type="file" name="video" accept="video/*" required>
+<label>Музыка (необязательно)</label><input type="file" name="music" accept="audio/*">
+<h2 style="margin-top:20px">2. Монтаж</h2>
+<div class="grid">
+<div><label>Длина фрагмента, сек.</label><input type="number" name="segment" min="2" max="60" value="6"></div>
+<div><label>Обрезка с начала и конца, сек.</label><input type="number" name="cut" min="0" max="30" step=".1" value="0"></div>
+<div><label>Разрешение</label><select name="resolution"><option>1920:1080</option><option>1280:720</option><option>1080:1920</option><option>1080:1080</option><option value="original">Оригинальное</option></select></div>
+<div><label>Цветовой фильтр</label><select name="filter"><option value="none">Без фильтра</option><option>orange</option><option>gold</option><option>red</option><option>blue</option><option>cyan</option><option>purple</option><option>pink</option><option>green</option><option>sepia</option><option value="bw">Black & White</option><option>neon</option></select></div>
+</div>
+<label class="check"><input type="checkbox" name="shuffle" value="1" checked> Перемешать сцены</label>
+<label class="check"><input type="checkbox" name="mute" value="1"> Убрать исходный звук</label>
+<p class="warn">Видео загружается на сервер для обработки. Не отправляй личные или конфиденциальные ролики. Максимальный размер файла — 800 МБ.</p>
+<button id="go">ЗАПУСТИТЬ МОНТАЖ</button><div id="status">Выбери видео и нажми кнопку.</div>
+</form></main>
+<script>
+const form=document.getElementById('form'),btn=document.getElementById('go'),status=document.getElementById('status');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!form.video.files.length){status.textContent='Выбери видео.';return;}
+ btn.disabled=true;status.textContent='Загружаю видео и выполняю монтаж. Не закрывай страницу…';
+ try{
+  const data=new FormData(form);
+  const res=await fetch('/process',{method:'POST',body:data});
+  if(!res.ok){let msg='Ошибка обработки';try{msg=(await res.json()).error||msg}catch{}throw new Error(msg);}
+  const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Davs_Redaktor_Final.mp4';document.body.appendChild(a);a.click();a.remove();
+  status.textContent='Готово! Файл загружен. На iPhone открой загрузку и выбери «Сохранить видео» для переноса в Фото.';
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){status.textContent='Ошибка: '+err.message;}
+ finally{btn.disabled=false;}
+});
+</script></body></html>
