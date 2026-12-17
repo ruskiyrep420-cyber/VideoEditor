@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davs Redaktor</title>
+<style>
+body{background:#101114;color:white;font-family:Arial;padding:20px}
+.box{max-width:500px;margin:30px auto;background:#202127;padding:22px;border-radius:15px}
+h1{text-align:center;color:#35d0a0}
+label{display:block;margin-top:20px}
+input,select,button{width:100%;box-sizing:border-box;padding:13px;margin-top:9px;border-radius:8px;font-size:16px}
+button{background:#20b889;color:black;font-weight:bold;border:0}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Davs Redaktor</h1>
+<p>Վերբեռնիր տեսանյութը և երաժշտությունը</p>
+<form action="/process" method="POST" enctype="multipart/form-data">
+<label>Տեսանյութ</label>
+<input type="file" name="video" accept="video/*" required>
+<label>Երաժշտություն</label>
+<input type="file" name="music" accept="audio/*">
+<label>Որակ</label>
+<select name="resolution">
+<option value="1080">Full HD 1080p</option>
+<option value="720">HD 720p</option>
+<option value="480">480p</option>
+</select>
+<label>Ֆիլտր</label>
+<select name="filter">
+<option value="none">Առանց ֆիլտրի</option>
+<option value="gray">Սև ու սպիտակ</option>
+</select>
+<button type="submit">Սկսել մշակումը</button>
+</form>
+</div>
+</body>
+</html>
