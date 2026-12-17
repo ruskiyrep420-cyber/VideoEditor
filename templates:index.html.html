@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davs Redaktor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131b;color:#f4f5f8;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:620px;margin:36px auto;padding:24px}h1{font-size:30px;margin:0 0 8px}p{color:#b9c0ce;line-height:1.5}
+.panel{background:#1b2130;border:1px solid #30394d;border-radius:18px;padding:22px;margin-top:22px}
+label{display:block;margin:18px 0 8px;font-weight:600}input,select,button{width:100%;padding:14px;border-radius:10px;border:1px solid #46516a;background:#111725;color:#fff;font-size:16px}
+button{margin-top:22px;background:#7657ed;border:0;font-weight:700;cursor:pointer}small{color:#aeb6c5}.flash{background:#492c32;padding:12px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>🎬 Davs Redaktor</h1>
+<p>Վերբեռնիր տեսանյութը, ընտրիր գունային ոճն ու թույլատրությունը, ապա ներբեռնիր պատրաստ MP4-ը։</p>
+<div class="panel">
+{% with messages = get_flashed_messages() %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endwith %}
+<form action="/process" method="post" enctype="multipart/form-data">
+<label>Տեսանյութ (MP4)</label><input type="file" name="video" accept="video/mp4,video/*" required>
+<label>Երաժշտություն (ըստ ցանկության)</label><input type="file" name="music" accept="audio/*">
+<label>Գունային էֆեկտ</label><select name="filter">{% for key in filters.keys() %}<option value="{{key}}">{{key}}</option>{% endfor %}</select>
+<label>Տեսանյութի չափ</label><select name="resolution"><option value="720">HD 720p</option><option value="1080" selected>Full HD 1080p</option><option value="1440">2K 1440p</option></select>
+<button type="submit">Մշակել տեսանյութը</button>
+</form>
+<p><small>Մշակումը կատարվում է սերվերում։ Մի վերբեռնիր անձնական կամ գաղտնի տեսանյութեր։</small></p>
+</div></main></body></html>
